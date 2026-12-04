@@ -5,3 +5,4 @@ reportlab==5.1.0
 docxtpl[subdoc]==0.20.2
 python-docx==1.2.0
 Pillow==13.0.0
+oracledb==3.4.2

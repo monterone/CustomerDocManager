@@ -210,3 +210,48 @@ The preview connection is read-only: no temporary records are inserted and no
 identity sequences are consumed, including when generation fails.
 `public.assemble_template` delegates saved-version assembly to the same function.
 Save draft remains a separate write transaction. No table schema changes are required.
+
+### Optional Oracle document export (MVP)
+
+The **Oracle export** page is independent of PostgreSQL, the template builder,
+and the Python renderers. It calls an existing generator procedure with an
+account number and a report code, then calls an existing reader procedure with
+an initialized temporary CLOB and a slot number, in the same Oracle session.
+It downloads the resulting RTF without replacing placeholders.
+
+Install the updated requirements and configure these keys in your local
+`.env` (see `.env.example`):
+
+- `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN`: authorized test database login and
+  connection descriptor (for example, host:1521/service_name).
+- `ORACLE_EXPORT_PROCEDURE`: generator with signature (account, report_code).
+- `ORACLE_CLOB_PROCEDURE`: reader with signature (target IN OUT CLOB, slot).
+- `ORACLE_LOB_INDEX`: output slot; default 2.
+- `ORACLE_REPORT_CODES`: comma-separated approved report codes.
+- `ORACLE_RTF_ENCODING`: output encoding, default ascii for RTF containing Unicode
+  escapes; choose a different encoding only after checking the source code page.
+  Nonrepresentable characters cause an error rather than silent replacement.
+
+Run locally, for example:
+
+```bash
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Open **Oracle export** in the navigation, test the connection, select a report,
+enter a test account, and generate/download the RTF. Docker is not required
+for this page. Other pages still require PostgreSQL.
+
+Only configure authorized procedures and test data. The Oracle user must have
+the necessary EXECUTE privileges and any required session initialization must
+be provided by the authorized database workflow. The MVP does not perform
+application-specific session initialization or commit a transaction. Existing
+procedures may have side effects; confirm their behavior before running them.
+Thin mode is used by default; older servers or specific network settings may
+require a separately configured Oracle Client (Thick mode). The page is intended
+for local development, not public deployment: it has no application login or
+bank-specific authorization layer. Keep actual procedure names, connection
+details, source templates, and generated documents out of the public repository.
+
+The Oracle call sequence and output encoding must be verified against the
+authorized test environment before use.
