@@ -215,7 +215,7 @@ Save draft remains a separate write transaction. No table schema changes are req
 
 The **Oracle export** page is independent of PostgreSQL, the template builder,
 and the Python renderers. It calls an existing generator procedure with an
-account number and a report code, then calls an existing reader procedure with
+report-specific input value and a report code, then calls an existing reader procedure with
 an initialized temporary CLOB and a slot number, in the same Oracle session.
 It downloads the resulting RTF without replacing placeholders.
 
@@ -223,14 +223,22 @@ Install the updated requirements and configure these keys in your local
 `.env` (see `.env.example`):
 
 - `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN`: authorized test database login and
-  connection descriptor (for example, host:1521/service_name).
-- `ORACLE_EXPORT_PROCEDURE`: generator with signature (account, report_code).
+  connection descriptor (for example, host:1521/service_name) or TNS alias.
+- `ORACLE_CONFIG_DIR`: optional directory containing `tnsnames.ora` for aliases.
 - `ORACLE_CLOB_PROCEDURE`: reader with signature (target IN OUT CLOB, slot).
 - `ORACLE_LOB_INDEX`: output slot; default 2.
-- `ORACLE_REPORT_CODES`: comma-separated approved report codes.
 - `ORACLE_RTF_ENCODING`: output encoding, default ascii for RTF containing Unicode
   escapes; choose a different encoding only after checking the source code page.
   Nonrepresentable characters cause an error rather than silent replacement.
+
+Copy `oracle_reports.example.json` to `oracle_reports.json` in the project root.
+Replace the synthetic examples with approved report codes, names, fully qualified
+procedure names, and field labels. The optional `input_type` is `text` (default)
+or `integer`; choose it according to the actual Oracle signature. Each generator
+must accept two positional arguments: the input value and report code. The JSON
+file is ignored by Git and takes precedence over the legacy `ORACLE_EXPORT_PROCEDURE`
+and `ORACLE_REPORT_CODES` settings, which remain supported when the file is absent.
+Do not commit real bank configuration or use the synthetic procedures as-is.
 
 Run locally, for example:
 
@@ -239,7 +247,7 @@ python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Open **Oracle export** in the navigation, test the connection, select a report,
-enter a test account, and generate/download the RTF. Docker is not required
+enter the requested test value, and generate/download the RTF. Docker is not required
 for this page. Other pages still require PostgreSQL.
 
 Only configure authorized procedures and test data. The Oracle user must have
