@@ -1,0 +1,14 @@
+{
+    "EXAMPLE_ACCOUNT": {
+        "name": "Example account document",
+        "procedure": "EXAMPLE_ACCOUNT_PACKAGE.CUR_BODY",
+        "input_label": "Account number",
+        "input_type": "text"
+    },
+    "EXAMPLE_CUSTOMER": {
+        "name": "Example customer document",
+        "procedure": "EXAMPLE_CUSTOMER_PACKAGE.CUR_BODY",
+        "input_label": "Customer ID",
+        "input_type": "integer"
+    }
+}
