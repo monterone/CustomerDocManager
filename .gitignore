@@ -19,3 +19,6 @@ examples/html/
 output/
 
 tests/
+
+# Local authorized Oracle report definitions (never commit real values).
+/oracle_reports.json
