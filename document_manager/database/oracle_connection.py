@@ -22,4 +22,8 @@ def get_oracle_connection():
     if missing:
         raise ValueError("Missing Oracle settings: " + ", ".join(missing))
 
+    config_dir = os.getenv("ORACLE_CONFIG_DIR", "").strip()
+    if config_dir:
+        settings["config_dir"] = config_dir
+
     return oracledb.connect(**settings)
